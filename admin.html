@@ -1,343 +1,1032 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Dashboard — UD_Master</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet"/>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="assets/shared.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0d0d0d; color: #f5f0e8; margin: 0; min-height: 100vh; }
-    h1, h2, h3, .brand { font-family: 'Plus Jakarta Sans', sans-serif; }
-    
-    .screen { display: none; flex-direction: column; min-height: 100vh; }
-    .screen.active { display: flex; }
-    
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #0d0d0d;
+      color: #f5f0e8;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    h1,
+    h2,
+    h3,
+    .brand {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
     /* LOGIN */
-    #screen-admin-login { align-items: center; justify-content: center; padding: 2rem; }
+    #screen-admin-login {
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
     .admin-login-box {
-      background: rgba(245,240,232,.05); border: 1px solid rgba(245,240,232,.12);
-      border-radius: 16px; padding: 2rem 1.5rem; width: 100%; max-width: 380px; text-align: center;
+      background: rgba(245, 240, 232, .05);
+      border: 1px solid rgba(245, 240, 232, .12);
+      border-radius: 16px;
+      padding: 2rem 1.5rem;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
     }
-    .admin-field { margin-bottom: 1.2rem; text-align: left; }
-    .admin-field label { display: block; font-size: .78rem; font-weight: 500; color: rgba(245,240,232,.5); margin-bottom: .45rem; letter-spacing: .05em; }
+
+    .admin-field {
+      margin-bottom: 1.2rem;
+      text-align: left;
+    }
+
+    .admin-field label {
+      display: block;
+      font-size: .78rem;
+      font-weight: 500;
+      color: rgba(245, 240, 232, .5);
+      margin-bottom: .45rem;
+      letter-spacing: .05em;
+    }
+
     .admin-field input {
-      width: 100%; background: rgba(245,240,232,.08); border: 2px solid rgba(245,240,232,.15);
-      border-radius: 10px; padding: .85rem 1rem; color: #f5f0e8; outline: none; box-sizing: border-box;
+      width: 100%;
+      background: rgba(245, 240, 232, .08);
+      border: 2px solid rgba(245, 240, 232, .15);
+      border-radius: 10px;
+      padding: .85rem 1rem;
+      color: #f5f0e8;
+      outline: none;
+      box-sizing: border-box;
     }
+
     .btn-admin-login {
-      width: 100%; background: #2a6ee0; color: #ffffff;
-      border: none; border-radius: 999px; padding: .9rem; margin-top: .5rem;
-      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1rem; font-weight: 700; cursor: pointer;
+      width: 100%;
+      background: #2a6ee0;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: .9rem;
+      margin-top: .5rem;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .login-err { color: #ff6b6b; font-size: .82rem; margin-top: .8rem; display: none; }
-    
+
+    .login-err {
+      color: #ff6b6b;
+      font-size: .82rem;
+      margin-top: .8rem;
+      display: none;
+    }
+
     /* DASHBOARD */
     .admin-topbar {
-      padding: 1rem 1.25rem; border-bottom: 1px solid rgba(245,240,232,.1);
-      display: flex; align-items: center; justify-content: space-between; background: #0d0d0d;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid rgba(245, 240, 232, .1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0d0d0d;
     }
-    .admin-topbar .brand { font-size: 1.2rem; font-weight: 800; }
-    .admin-topbar .brand span { color: #2a6ee0; }
-    .btn-logout { background: none; border: 1px solid rgba(245,240,232,.2); border-radius: 8px; padding: .5rem 1rem; color: rgba(245,240,232,.6); cursor: pointer; }
-    
-    .admin-body { padding: 2rem; flex: 1; overflow-y: auto; }
-    .table-header { margin-bottom: 1.5rem; }
-    .orders-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
-    .orders-table th { text-align: left; padding: .8rem; font-size: .75rem; text-transform: uppercase; color: rgba(245,240,232,.4); border-bottom: 1px solid rgba(245,240,232,.1); }
-    .orders-table td { padding: 1rem .8rem; border-bottom: 1px solid rgba(245,240,232,.06); vertical-align: top; }
-    
-    .badge { display: inline-block; padding: .25rem .6rem; border-radius: 6px; font-size: .75rem; font-weight: 700; }
-    .badge.offset { background: rgba(224,92,42,.15); color: #e05c2a; }
-    .badge.pound  { background: rgba(42,110,224,.15); color: #2a6ee0; }
-    
-    .badge-status { display: inline-block; padding: .25rem .7rem; border-radius: 999px; font-size: .75rem; font-weight: 700; }
-    .badge-status.menunggu { background: rgba(255,193,7,.15); color: #ffc107; }
-    .badge-status.diproses { background: rgba(42,110,224,.15); color: #2a6ee0; }
-    .badge-status.selesai  { background: rgba(26,158,92,.15); color: #1a9e5c; }
-    
-    .file-link { color: #2a6ee0; text-decoration: none; display: block; margin-bottom: .2rem; }
-    .file-link:hover { text-decoration: underline; }
+
+    .admin-topbar .brand {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .admin-topbar .brand span {
+      color: #2a6ee0;
+    }
+
+    .btn-logout {
+      background: none;
+      border: 1px solid rgba(245, 240, 232, .2);
+      border-radius: 8px;
+      padding: .5rem 1rem;
+      color: rgba(245, 240, 232, .6);
+      cursor: pointer;
+    }
+
+    .admin-body {
+      padding: 2rem;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .table-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .orders-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .85rem;
+    }
+
+    .orders-table th {
+      text-align: left;
+      padding: .8rem;
+      font-size: .75rem;
+      text-transform: uppercase;
+      color: rgba(245, 240, 232, .4);
+      border-bottom: 1px solid rgba(245, 240, 232, .1);
+    }
+
+    .orders-table td {
+      padding: 1rem .8rem;
+      border-bottom: 1px solid rgba(245, 240, 232, .06);
+      vertical-align: top;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: .25rem .6rem;
+      border-radius: 6px;
+      font-size: .75rem;
+      font-weight: 700;
+    }
+
+    .badge.offset {
+      background: rgba(224, 92, 42, .15);
+      color: #e05c2a;
+    }
+
+    .badge.pound {
+      background: rgba(42, 110, 224, .15);
+      color: #2a6ee0;
+    }
+
+    .badge-status {
+      display: inline-block;
+      padding: .25rem .7rem;
+      border-radius: 999px;
+      font-size: .75rem;
+      font-weight: 700;
+    }
+
+    .badge-status.menunggu {
+      background: rgba(255, 193, 7, .15);
+      color: #ffc107;
+    }
+
+    .badge-status.diproses {
+      background: rgba(42, 110, 224, .15);
+      color: #2a6ee0;
+    }
+
+    .badge-status.selesai {
+      background: rgba(26, 158, 92, .15);
+      color: #1a9e5c;
+    }
+
+    .file-link {
+      color: #2a6ee0;
+      text-decoration: none;
+      display: block;
+      margin-bottom: .2rem;
+    }
+
+    .file-link:hover {
+      text-decoration: underline;
+    }
 
     /* MOBILE RESPONSIVE */
     @media (max-width: 768px) {
-      .admin-topbar { flex-direction: column; gap: 1rem; align-items: center; text-align: center; }
-      .admin-topbar div { justify-content: center; width: 100%; flex-wrap: wrap; }
-      .admin-body { padding: 1rem; }
-      .orders-table, .orders-table tbody, .orders-table tr, .orders-table td { display: block; width: 100%; box-sizing: border-box; }
-      .orders-table thead { display: none; }
-      .orders-table tr { border: 1px solid rgba(245,240,232,.1); margin-bottom: 1rem; border-radius: 8px; padding: 1rem; background: rgba(245,240,232,.02); }
-      .orders-table td { border-bottom: 1px solid rgba(245,240,232,.05); padding: 0.8rem 0; }
-      .orders-table td:last-child { border-bottom: none; }
-      
+      .admin-topbar {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: center;
+        text-align: center;
+      }
+
+      .admin-topbar div {
+        justify-content: center;
+        width: 100%;
+        flex-wrap: wrap;
+      }
+
+      .admin-body {
+        padding: 1rem;
+      }
+
+      .orders-table,
+      .orders-table tbody,
+      .orders-table tr,
+      .orders-table td {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      .orders-table thead {
+        display: none;
+      }
+
+      .orders-table tr {
+        border: 1px solid rgba(245, 240, 232, .1);
+        margin-bottom: 1rem;
+        border-radius: 8px;
+        padding: 1rem;
+        background: rgba(245, 240, 232, .02);
+      }
+
+      .orders-table td {
+        border-bottom: 1px solid rgba(245, 240, 232, .05);
+        padding: 0.8rem 0;
+      }
+
+      .orders-table td:last-child {
+        border-bottom: none;
+      }
+
       /* Use nth-child to add labels on mobile */
-      .orders-table td:nth-child(1)::before { content: "ID / Antrian"; display: block; font-size: 0.7rem; color: rgba(245,240,232,.5); margin-bottom: 0.3rem; text-transform: uppercase; font-weight: bold; }
-      .orders-table td:nth-child(2)::before { content: "Waktu"; display: block; font-size: 0.7rem; color: rgba(245,240,232,.5); margin-bottom: 0.3rem; text-transform: uppercase; font-weight: bold; }
-      .orders-table td:nth-child(3)::before { content: "Pelanggan"; display: block; font-size: 0.7rem; color: rgba(245,240,232,.5); margin-bottom: 0.3rem; text-transform: uppercase; font-weight: bold; }
-      .orders-table td:nth-child(4)::before { content: "Layanan & Detail"; display: block; font-size: 0.7rem; color: rgba(245,240,232,.5); margin-bottom: 0.3rem; text-transform: uppercase; font-weight: bold; }
-      .orders-table td:nth-child(5)::before { content: "Pengiriman"; display: block; font-size: 0.7rem; color: rgba(245,240,232,.5); margin-bottom: 0.3rem; text-transform: uppercase; font-weight: bold; }
-      .orders-table td:nth-child(6)::before { content: "Pembayaran"; display: block; font-size: 0.7rem; color: rgba(245,240,232,.5); margin-bottom: 0.3rem; text-transform: uppercase; font-weight: bold; }
-      .orders-table td:nth-child(7)::before { content: "File Unggahan"; display: block; font-size: 0.7rem; color: rgba(245,240,232,.5); margin-bottom: 0.3rem; text-transform: uppercase; font-weight: bold; }
-      .orders-table td:nth-child(8)::before { content: "Aksi Status"; display: block; font-size: 0.7rem; color: rgba(245,240,232,.5); margin-bottom: 0.3rem; text-transform: uppercase; font-weight: bold; }
+      .orders-table td:nth-child(1)::before {
+        content: "ID / Antrian";
+        display: block;
+        font-size: 0.7rem;
+        color: rgba(245, 240, 232, .5);
+        margin-bottom: 0.3rem;
+        text-transform: uppercase;
+        font-weight: bold;
+      }
+
+      .orders-table td:nth-child(2)::before {
+        content: "Waktu";
+        display: block;
+        font-size: 0.7rem;
+        color: rgba(245, 240, 232, .5);
+        margin-bottom: 0.3rem;
+        text-transform: uppercase;
+        font-weight: bold;
+      }
+
+      .orders-table td:nth-child(3)::before {
+        content: "Pelanggan";
+        display: block;
+        font-size: 0.7rem;
+        color: rgba(245, 240, 232, .5);
+        margin-bottom: 0.3rem;
+        text-transform: uppercase;
+        font-weight: bold;
+      }
+
+      .orders-table td:nth-child(4)::before {
+        content: "Layanan & Detail";
+        display: block;
+        font-size: 0.7rem;
+        color: rgba(245, 240, 232, .5);
+        margin-bottom: 0.3rem;
+        text-transform: uppercase;
+        font-weight: bold;
+      }
+
+      .orders-table td:nth-child(5)::before {
+        content: "Pengiriman";
+        display: block;
+        font-size: 0.7rem;
+        color: rgba(245, 240, 232, .5);
+        margin-bottom: 0.3rem;
+        text-transform: uppercase;
+        font-weight: bold;
+      }
+
+      .orders-table td:nth-child(6)::before {
+        content: "Pembayaran";
+        display: block;
+        font-size: 0.7rem;
+        color: rgba(245, 240, 232, .5);
+        margin-bottom: 0.3rem;
+        text-transform: uppercase;
+        font-weight: bold;
+      }
+
+      .orders-table td:nth-child(7)::before {
+        content: "File Unggahan";
+        display: block;
+        font-size: 0.7rem;
+        color: rgba(245, 240, 232, .5);
+        margin-bottom: 0.3rem;
+        text-transform: uppercase;
+        font-weight: bold;
+      }
+
+      .orders-table td:nth-child(8)::before {
+        content: "Aksi Status";
+        display: block;
+        font-size: 0.7rem;
+        color: rgba(245, 240, 232, .5);
+        margin-bottom: 0.3rem;
+        text-transform: uppercase;
+        font-weight: bold;
+      }
+    }
+
+    /* ─── LAPORAN KEUANGAN ─── */
+    .lap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .lap-card {
+      background: rgba(245, 240, 232, .04);
+      border: 1px solid rgba(245, 240, 232, .08);
+      border-radius: 14px;
+      padding: 1.25rem 1.4rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform .2s, border-color .2s;
+    }
+
+    .lap-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(245, 240, 232, .18);
+    }
+
+    .lap-card .lap-icon {
+      font-size: 1.4rem;
+      margin-bottom: .6rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+    }
+
+    .lap-card .lap-val {
+      font-size: 1.6rem;
+      font-weight: 800;
+      line-height: 1.2;
+      word-wrap: break-word;
+    }
+
+    .lap-card .lap-lbl {
+      font-size: .78rem;
+      color: rgba(245, 240, 232, .45);
+      margin-top: .3rem;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .lap-chart-box {
+      background: rgba(245, 240, 232, .03);
+      border: 1px solid rgba(245, 240, 232, .08);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .lap-filter {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .lap-filter label {
+      font-size: .78rem;
+      color: rgba(245, 240, 232, .5);
+      display: block;
+      margin-bottom: .3rem;
+    }
+
+    .lap-filter input[type="date"] {
+      background: rgba(245, 240, 232, .08);
+      border: 1px solid rgba(245, 240, 232, .15);
+      border-radius: 8px;
+      padding: .6rem .8rem;
+      color: #f5f0e8;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      outline: none;
+    }
+
+    .lap-filter input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+    }
+
+    .btn-lap {
+      padding: .65rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: .85rem;
+      cursor: pointer;
+      transition: all .2s;
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+    }
+
+    .btn-lap.primary {
+      background: #2a6ee0;
+      color: #fff;
+    }
+
+    .btn-lap.primary:hover {
+      background: #1d5bc2;
+    }
+
+    .btn-lap.success {
+      background: #1a9e5c;
+      color: #fff;
+    }
+
+    .btn-lap.success:hover {
+      background: #158a4f;
+    }
+
+    .btn-lap.outline {
+      background: transparent;
+      border: 1px solid rgba(245, 240, 232, .2);
+      color: rgba(245, 240, 232, .7);
+    }
+
+    .btn-lap.outline:hover {
+      border-color: rgba(245, 240, 232, .4);
+      color: #fff;
+    }
+
+    .lap-detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .82rem;
+      margin-top: 1rem;
+    }
+
+    .lap-detail-table th {
+      text-align: left;
+      padding: .7rem .6rem;
+      font-size: .72rem;
+      text-transform: uppercase;
+      color: rgba(245, 240, 232, .4);
+      border-bottom: 1px solid rgba(245, 240, 232, .1);
+    }
+
+    .lap-detail-table td {
+      padding: .8rem .6rem;
+      border-bottom: 1px solid rgba(245, 240, 232, .05);
+    }
+
+    .lap-history-item {
+      background: rgba(245, 240, 232, .03);
+      border: 1px solid rgba(245, 240, 232, .08);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      margin-bottom: .8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .5rem;
+    }
+
+    @media (max-width: 768px) {
+
+      .lap-grid,
+      div[style*="grid-template-columns: 1fr 1fr;"] {
+        grid-template-columns: 1fr !important;
+      }
+
+      .lap-card {
+        padding: 1rem;
+      }
+
+      .lap-card .lap-val {
+        font-size: 1.3rem !important;
+      }
+
+      .lap-filter {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .lap-detail-table,
+      .lap-detail-table tbody,
+      .lap-detail-table tr,
+      .lap-detail-table td {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      .lap-detail-table thead {
+        display: none;
+      }
+
+      .lap-detail-table tr {
+        border: 1px solid rgba(245, 240, 232, .1);
+        margin-bottom: .8rem;
+        border-radius: 8px;
+        padding: .8rem;
+        background: rgba(245, 240, 232, .02);
+      }
+
+      .lap-detail-table td {
+        border-bottom: 1px solid rgba(245, 240, 232, .05);
+        padding: .5rem 0;
+      }
+
+      .lap-detail-table td::before {
+        display: block;
+        font-size: .68rem;
+        color: rgba(245, 240, 232, .4);
+        text-transform: uppercase;
+        font-weight: bold;
+        margin-bottom: .2rem;
+      }
+
+      .lap-detail-table td:nth-child(1)::before {
+        content: "ID";
+      }
+
+      .lap-detail-table td:nth-child(2)::before {
+        content: "Waktu";
+      }
+
+      .lap-detail-table td:nth-child(3)::before {
+        content: "Pelanggan";
+      }
+
+      .lap-detail-table td:nth-child(4)::before {
+        content: "Layanan";
+      }
+
+      .lap-detail-table td:nth-child(5)::before {
+        content: "Qty";
+      }
+
+      .lap-detail-table td:nth-child(6)::before {
+        content: "Harga";
+      }
+
+      .lap-detail-table td:nth-child(7)::before {
+        content: "Status";
+      }
     }
   </style>
 </head>
+
 <body>
 
-<div id="screen-admin-login" class="screen active">
-  <div class="admin-login-box">
-    <h2>Admin Login</h2>
-    <div class="admin-field">
-      <label>USERNAME</label>
-      <input type="text" id="admin-user" placeholder="Username" />
-    </div>
-    <div class="admin-field">
-      <label>PASSWORD</label>
-      <input type="password" id="admin-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')adminLogin()" />
-    </div>
-    <button class="btn-admin-login" onclick="adminLogin()">Masuk →</button>
-    <button onclick="window.location.href='index.html'" style="width:100%; padding:0.9rem; margin-top:0.75rem; background:transparent; border:1px solid rgba(245,240,232,0.2); color:rgba(245,240,232,0.8); border-radius:10px; cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; transition:all 0.2s;">← Kembali ke Beranda</button>
-    <p class="login-err" id="login-err">Username atau password salah!</p>
-  </div>
-</div>
-
-<div id="screen-admin" class="screen">
-  <div class="admin-topbar">
-    <div class="brand">UD<span> Master</span> — Admin</div>
-    <div style="display:flex;gap:1rem;">
-      <button class="btn-logout" id="tab-orders" onclick="switchTab('orders')" style="background:#e05c2a;color:#fff;border-color:#e05c2a;">Pesanan</button>
-      <button class="btn-logout" id="tab-settings" onclick="switchTab('settings')">Pengaturan</button>
-      <button class="btn-logout" onclick="logout()">Keluar</button>
-    </div>
-  </div>
-  <div class="admin-body" id="panel-orders">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; flex-wrap:wrap; gap:1rem; border-bottom:1px solid rgba(245,240,232,0.1); padding-bottom:1rem;">
-      <h2 style="font-family:'Plus Jakarta Sans',sans-serif; margin:0;">Daftar Pesanan Masuk</h2>
-      
-      <!-- Filter Buttons Segmented Control -->
-      <div style="display:inline-flex; background:rgba(245,240,232,0.05); border:1px solid rgba(245,240,232,0.1); padding:4px; border-radius:10px;">
-        <button id="btn-filter-all" onclick="filterAdminOrders('all')" style="padding:0.6rem 1.2rem; background:#2a6ee0; color:#fff; border:none; border-radius:8px; font-weight:600; cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif; font-size:0.85rem; transition:all 0.2s;">Semua Pesanan</button>
-        <button id="btn-filter-offset" onclick="filterAdminOrders('offset')" style="padding:0.6rem 1.2rem; background:transparent; color:rgba(245,240,232,0.6); border:none; border-radius:8px; font-weight:600; cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif; font-size:0.85rem; transition:all 0.2s;">Pesanan Offset</button>
-        <button id="btn-filter-pound" onclick="filterAdminOrders('pound')" style="padding:0.6rem 1.2rem; background:transparent; color:rgba(245,240,232,0.6); border:none; border-radius:8px; font-weight:600; cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif; font-size:0.85rem; transition:all 0.2s;">Pesanan Pound</button>
+  <div id="screen-admin-login" class="screen active">
+    <div class="admin-login-box">
+      <h2>Admin Login</h2>
+      <div class="admin-field">
+        <label>USERNAME</label>
+        <input type="text" id="admin-user" placeholder="Username" />
       </div>
-    </div>
-
-    <div style="overflow-x:auto;">
-      <table class="orders-table">
-        <thead>
-          <tr>
-            <th>ID / Antrian</th><th>Waktu</th><th>Pelanggan</th><th>Layanan & Detail</th>
-            <th>Pengiriman</th><th>Pembayaran</th><th>File Unggahan</th><th>Aksi Status</th>
-          </tr>
-        </thead>
-        <tbody id="orders-body">
-          <tr><td colspan="8" style="text-align:center; padding: 2rem;">Memuat data...</td></tr>
-        </tbody>
-      </table>
+      <div class="admin-field">
+        <label>PASSWORD</label>
+        <input type="password" id="admin-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')adminLogin()" />
+      </div>
+      <button class="btn-admin-login" onclick="adminLogin()">Masuk →</button>
+      <button onclick="window.location.href='index.html'"
+        style="width:100%; padding:0.9rem; margin-top:0.75rem; background:transparent; border:1px solid rgba(245,240,232,0.2); color:rgba(245,240,232,0.8); border-radius:10px; cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; transition:all 0.2s;">←
+        Kembali ke Beranda</button>
+      <p class="login-err" id="login-err">Username atau password salah!</p>
     </div>
   </div>
 
-  <div class="admin-body" id="panel-settings" style="display:none;">
-    <div class="table-header"><h2>Pengaturan Sistem</h2></div>
-    <div style="background:rgba(245,240,232,.05); border:1px solid rgba(245,240,232,.1); padding:2rem; border-radius:16px; max-width:500px;">
-      <!-- WA Number Input -->
-      <div style="margin-bottom:1.5rem;">
-        <label style="display:block; margin-bottom:.6rem; font-size:.9rem; font-weight:600; color:rgba(245,240,232,.8);">Nomor WhatsApp Konfirmasi</label>
-        <p style="font-size:.8rem; color:rgba(245,240,232,.5); margin-bottom:1rem;">Masukkan nomor WA admin (gunakan format 62, contoh: 6281234567890).</p>
-        <input type="text" id="inp-wa-number" style="width:100%; padding:1rem; border-radius:10px; border:2px solid rgba(245,240,232,.15); background:rgba(245,240,232,.05); color:#fff; font-size:1rem; outline:none;" placeholder="6281234567890">
-      </div>
-
-      <!-- QRIS Image Upload -->
-      <div style="margin-bottom:2rem; border-top:1px solid rgba(245,240,232,.1); padding-top:1.5rem;">
-        <label style="display:block; margin-bottom:.6rem; font-size:.9rem; font-weight:600; color:rgba(245,240,232,.8);">Upload Gambar QRIS Toko</label>
-        <p style="font-size:.8rem; color:rgba(245,240,232,.5); margin-bottom:1rem;">Unggah gambar/foto QRIS statis Anda (PNG/JPG). Sistem akan mendecode string QRIS secara otomatis untuk mendukung nominal dinamis.</p>
-        <input type="file" id="inp-qris-image" accept="image/*" onchange="handleQRISImage(this)" style="display:none;">
-        <div style="display:flex; gap:1rem; align-items:center;">
-          <button type="button" onclick="document.getElementById('inp-qris-image').click()" style="padding:.6rem 1.2rem; background:rgba(245,240,232,.1); border:1px solid rgba(245,240,232,.2); color:#fff; border-radius:8px; cursor:pointer; font-weight:600; font-family:'Plus Jakarta Sans',sans-serif;">Pilih Gambar</button>
-          <span id="lbl-qris-file" style="font-size:.8rem; color:rgba(245,240,232,.5); word-break:break-all;">Belum ada file dipilih</span>
-        </div>
-        
-        <div id="qris-preview-box" style="margin-top:1rem; display:none; background:rgba(0,0,0,0.2); padding:1rem; border-radius:12px; border:1px solid rgba(245,240,232,0.05);">
-          <img id="img-qris-preview" style="max-width:150px; border-radius:8px; display:block; margin:0 auto 0.8rem;">
-          <div id="qris-status-msg" style="font-size:.8rem; text-align:center; font-weight:bold;"></div>
-        </div>
-        <input type="hidden" id="inp-qris-string" value="">
-      </div>
-
-      <button onclick="saveSettings()" style="width:100%; padding:1rem; background:#2a6ee0; color:#fff; border:none; border-radius:10px; cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:1rem; transition:background .2s; margin-bottom: 2rem;">Simpan Pengaturan</button>
-
-      <!-- Change Password -->
-      <div style="border-top:1px solid rgba(245,240,232,.1); padding-top:1.5rem;">
-        <h3 style="margin-top:0; font-size:1rem; margin-bottom:1rem;">Ganti Password Admin</h3>
-        
-        <div style="margin-bottom:1rem; position:relative;">
-          <label style="display:block; margin-bottom:.6rem; font-size:.9rem; font-weight:600; color:rgba(245,240,232,.8);">Password Lama</label>
-          <input type="password" id="inp-old-pass" style="width:100%; padding:1rem; padding-right:2.5rem; border-radius:10px; border:2px solid rgba(245,240,232,.15); background:rgba(245,240,232,.05); color:#fff; font-size:1rem; outline:none;" placeholder="Masukkan password lama">
-          <i class="fa-solid fa-eye" onclick="togglePassword('inp-old-pass', this)" style="position:absolute; right:1rem; bottom:1.2rem; cursor:pointer; color:rgba(245,240,232,.5);"></i>
-        </div>
-        
-        <div style="margin-bottom:1rem; position:relative;">
-          <label style="display:block; margin-bottom:.6rem; font-size:.9rem; font-weight:600; color:rgba(245,240,232,.8);">Password Baru</label>
-          <input type="password" id="inp-new-pass" style="width:100%; padding:1rem; padding-right:2.5rem; border-radius:10px; border:2px solid rgba(245,240,232,.15); background:rgba(245,240,232,.05); color:#fff; font-size:1rem; outline:none;" placeholder="Masukkan password baru">
-          <i class="fa-solid fa-eye" onclick="togglePassword('inp-new-pass', this)" style="position:absolute; right:1rem; bottom:1.2rem; cursor:pointer; color:rgba(245,240,232,.5);"></i>
-        </div>
-
-        <div style="margin-bottom:1.5rem; position:relative;">
-          <label style="display:block; margin-bottom:.6rem; font-size:.9rem; font-weight:600; color:rgba(245,240,232,.8);">Konfirmasi Password Baru</label>
-          <input type="password" id="inp-confirm-pass" style="width:100%; padding:1rem; padding-right:2.5rem; border-radius:10px; border:2px solid rgba(245,240,232,.15); background:rgba(245,240,232,.05); color:#fff; font-size:1rem; outline:none;" placeholder="Ulangi password baru">
-          <i class="fa-solid fa-eye" onclick="togglePassword('inp-confirm-pass', this)" style="position:absolute; right:1rem; bottom:1.2rem; cursor:pointer; color:rgba(245,240,232,.5);"></i>
-        </div>
-
-        <button onclick="changePassword()" style="width:100%; padding:1rem; background:#e05c2a; color:#fff; border:none; border-radius:10px; cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:1rem; transition:background .2s;">Ganti Password</button>
+  <div id="screen-admin" class="screen">
+    <div class="admin-topbar">
+      <div class="brand">UD<span> Master</span> — Admin</div>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;">
+        <button class="btn-logout" id="tab-orders" onclick="switchTab('orders')"
+          style="background:#e05c2a;color:#fff;border-color:#e05c2a;">Pesanan</button>
+        <button class="btn-logout" id="tab-laporan" onclick="switchTab('laporan')"><i
+            class="fa-solid fa-chart-line"></i> Laporan</button>
+        <button class="btn-logout" id="tab-settings" onclick="switchTab('settings')">Pengaturan</button>
+        <button class="btn-logout" onclick="logout()">Keluar</button>
       </div>
     </div>
+    <div class="admin-body" id="panel-orders">
+      <div
+        style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; flex-wrap:wrap; gap:1rem; border-bottom:1px solid rgba(245,240,232,0.1); padding-bottom:1rem;">
+        <h2 style="font-family:'Plus Jakarta Sans',sans-serif; margin:0;">Daftar Pesanan Masuk</h2>
+
+        <!-- Filter Buttons Segmented Control -->
+        <div
+          style="display:inline-flex; background:rgba(245,240,232,0.05); border:1px solid rgba(245,240,232,0.1); padding:4px; border-radius:10px;">
+          <button id="btn-filter-all" onclick="filterAdminOrders('all')"
+            style="padding:0.6rem 1.2rem; background:#2a6ee0; color:#fff; border:none; border-radius:8px; font-weight:600; cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif; font-size:0.85rem; transition:all 0.2s;">Semua
+            Pesanan</button>
+          <button id="btn-filter-offset" onclick="filterAdminOrders('offset')"
+            style="padding:0.6rem 1.2rem; background:transparent; color:rgba(245,240,232,0.6); border:none; border-radius:8px; font-weight:600; cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif; font-size:0.85rem; transition:all 0.2s;">Pesanan
+            Offset</button>
+          <button id="btn-filter-pound" onclick="filterAdminOrders('pound')"
+            style="padding:0.6rem 1.2rem; background:transparent; color:rgba(245,240,232,0.6); border:none; border-radius:8px; font-weight:600; cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif; font-size:0.85rem; transition:all 0.2s;">Pesanan
+            Pound</button>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>ID / Antrian</th>
+              <th>Waktu</th>
+              <th>Pelanggan</th>
+              <th>Layanan & Detail</th>
+              <th>Pengiriman</th>
+              <th>Pembayaran</th>
+              <th>File Unggahan</th>
+              <th>Aksi Status</th>
+            </tr>
+          </thead>
+          <tbody id="orders-body">
+            <tr>
+              <td colspan="8" style="text-align:center; padding: 2rem;">Memuat data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="admin-body" id="panel-settings" style="display:none;">
+      <div class="table-header">
+        <h2>Pengaturan Sistem</h2>
+      </div>
+      <div
+        style="background:rgba(245,240,232,.05); border:1px solid rgba(245,240,232,.1); padding:2rem; border-radius:16px; max-width:500px;">
+        <!-- WA Number Input -->
+        <div style="margin-bottom:1.5rem;">
+          <label
+            style="display:block; margin-bottom:.6rem; font-size:.9rem; font-weight:600; color:rgba(245,240,232,.8);">Nomor
+            WhatsApp Konfirmasi</label>
+          <p style="font-size:.8rem; color:rgba(245,240,232,.5); margin-bottom:1rem;">Masukkan nomor WA admin (gunakan
+            format 62, contoh: 6281234567890).</p>
+          <input type="text" id="inp-wa-number"
+            style="width:100%; padding:1rem; border-radius:10px; border:2px solid rgba(245,240,232,.15); background:rgba(245,240,232,.05); color:#fff; font-size:1rem; outline:none;"
+            placeholder="6281234567890">
+        </div>
+
+        <!-- QRIS Image Upload -->
+        <div style="margin-bottom:2rem; border-top:1px solid rgba(245,240,232,.1); padding-top:1.5rem;">
+          <label
+            style="display:block; margin-bottom:.6rem; font-size:.9rem; font-weight:600; color:rgba(245,240,232,.8);">Upload
+            Gambar QRIS Toko</label>
+          <p style="font-size:.8rem; color:rgba(245,240,232,.5); margin-bottom:1rem;">Unggah gambar/foto QRIS statis
+            Anda (PNG/JPG). Sistem akan mendecode string QRIS secara otomatis untuk mendukung nominal dinamis.</p>
+          <input type="file" id="inp-qris-image" accept="image/*" onchange="handleQRISImage(this)"
+            style="display:none;">
+          <div style="display:flex; gap:1rem; align-items:center;">
+            <button type="button" onclick="document.getElementById('inp-qris-image').click()"
+              style="padding:.6rem 1.2rem; background:rgba(245,240,232,.1); border:1px solid rgba(245,240,232,.2); color:#fff; border-radius:8px; cursor:pointer; font-weight:600; font-family:'Plus Jakarta Sans',sans-serif;">Pilih
+              Gambar</button>
+            <span id="lbl-qris-file" style="font-size:.8rem; color:rgba(245,240,232,.5); word-break:break-all;">Belum
+              ada file dipilih</span>
+          </div>
+
+          <div id="qris-preview-box"
+            style="margin-top:1rem; display:none; background:rgba(0,0,0,0.2); padding:1rem; border-radius:12px; border:1px solid rgba(245,240,232,0.05);">
+            <img id="img-qris-preview" style="max-width:150px; border-radius:8px; display:block; margin:0 auto 0.8rem;">
+            <div id="qris-status-msg" style="font-size:.8rem; text-align:center; font-weight:bold;"></div>
+          </div>
+          <input type="hidden" id="inp-qris-string" value="">
+        </div>
+
+        <button onclick="saveSettings()"
+          style="width:100%; padding:1rem; background:#2a6ee0; color:#fff; border:none; border-radius:10px; cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:1rem; transition:background .2s; margin-bottom: 2rem;">Simpan
+          Pengaturan</button>
+
+        <!-- Change Password -->
+        <div style="border-top:1px solid rgba(245,240,232,.1); padding-top:1.5rem;">
+          <h3 style="margin-top:0; font-size:1rem; margin-bottom:1rem;">Ganti Password Admin</h3>
+
+          <div style="margin-bottom:1rem; position:relative;">
+            <label
+              style="display:block; margin-bottom:.6rem; font-size:.9rem; font-weight:600; color:rgba(245,240,232,.8);">Password
+              Lama</label>
+            <input type="password" id="inp-old-pass"
+              style="width:100%; padding:1rem; padding-right:2.5rem; border-radius:10px; border:2px solid rgba(245,240,232,.15); background:rgba(245,240,232,.05); color:#fff; font-size:1rem; outline:none;"
+              placeholder="Masukkan password lama">
+            <i class="fa-solid fa-eye" onclick="togglePassword('inp-old-pass', this)"
+              style="position:absolute; right:1rem; bottom:1.2rem; cursor:pointer; color:rgba(245,240,232,.5);"></i>
+          </div>
+
+          <div style="margin-bottom:1rem; position:relative;">
+            <label
+              style="display:block; margin-bottom:.6rem; font-size:.9rem; font-weight:600; color:rgba(245,240,232,.8);">Password
+              Baru</label>
+            <input type="password" id="inp-new-pass"
+              style="width:100%; padding:1rem; padding-right:2.5rem; border-radius:10px; border:2px solid rgba(245,240,232,.15); background:rgba(245,240,232,.05); color:#fff; font-size:1rem; outline:none;"
+              placeholder="Masukkan password baru">
+            <i class="fa-solid fa-eye" onclick="togglePassword('inp-new-pass', this)"
+              style="position:absolute; right:1rem; bottom:1.2rem; cursor:pointer; color:rgba(245,240,232,.5);"></i>
+          </div>
+
+          <div style="margin-bottom:1.5rem; position:relative;">
+            <label
+              style="display:block; margin-bottom:.6rem; font-size:.9rem; font-weight:600; color:rgba(245,240,232,.8);">Konfirmasi
+              Password Baru</label>
+            <input type="password" id="inp-confirm-pass"
+              style="width:100%; padding:1rem; padding-right:2.5rem; border-radius:10px; border:2px solid rgba(245,240,232,.15); background:rgba(245,240,232,.05); color:#fff; font-size:1rem; outline:none;"
+              placeholder="Ulangi password baru">
+            <i class="fa-solid fa-eye" onclick="togglePassword('inp-confirm-pass', this)"
+              style="position:absolute; right:1rem; bottom:1.2rem; cursor:pointer; color:rgba(245,240,232,.5);"></i>
+          </div>
+
+          <button onclick="changePassword()"
+            style="width:100%; padding:1rem; background:#e05c2a; color:#fff; border:none; border-radius:10px; cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:1rem; transition:background .2s;">Ganti
+            Password</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PANEL LAPORAN KEUANGAN ═══ -->
+    <div class="admin-body" id="panel-laporan" style="display:none;">
+      <h2 style="margin:0 0 .3rem; font-family:'Plus Jakarta Sans',sans-serif;"><i class="fa-solid fa-chart-pie"
+          style="color:#2a6ee0;"></i> Laporan Keuangan</h2>
+      <p style="color:rgba(245,240,232,.45); font-size:.85rem; margin-bottom:1.5rem;">Ringkasan pendapatan dan statistik
+        pesanan berdasarkan periode.</p>
+
+      <!-- Filter Tanggal -->
+      <div class="lap-filter">
+        <div>
+          <label>Dari Tanggal</label>
+          <input type="date" id="lap-dari">
+        </div>
+        <div>
+          <label>Sampai Tanggal</label>
+          <input type="date" id="lap-sampai">
+        </div>
+        <button class="btn-lap primary" onclick="loadLaporan()"><i class="fa-solid fa-magnifying-glass"></i>
+          Tampilkan</button>
+        <button class="btn-lap success" onclick="simpanLaporan()"><i class="fa-solid fa-floppy-disk"></i> Simpan
+          Laporan</button>
+        <button class="btn-lap outline" onclick="toggleHistory()"><i class="fa-solid fa-clock-rotate-left"></i>
+          Riwayat</button>
+        <button class="btn-lap outline" onclick="unduhExcel()" style="border-color:#1a9e5c; color:#1a9e5c;"><i
+            class="fa-solid fa-file-excel"></i> Unduh Excel</button>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="lap-grid" id="lap-stats">
+        <div class="lap-card">
+          <div class="lap-icon" style="background:rgba(42,110,224,.15); color:#2a6ee0;"><i
+              class="fa-solid fa-peso-sign"></i></div>
+          <div class="lap-val" id="ls-pendapatan">Rp 0</div>
+          <div class="lap-lbl">Total Pendapatan</div>
+        </div>
+        <div class="lap-card">
+          <div class="lap-icon" style="background:rgba(224,92,42,.15); color:#e05c2a;"><i class="fa-solid fa-box"></i>
+          </div>
+          <div class="lap-val" id="ls-pesanan">0</div>
+          <div class="lap-lbl">Total Pesanan</div>
+        </div>
+        <div class="lap-card">
+          <div class="lap-icon" style="background:rgba(255,193,7,.15); color:#ffc107;"><i class="fa-solid fa-print"></i>
+          </div>
+          <div class="lap-val" id="ls-offset">0</div>
+          <div class="lap-lbl">Pesanan Offset</div>
+        </div>
+        <div class="lap-card">
+          <div class="lap-icon" style="background:rgba(26,158,92,.15); color:#1a9e5c;"><i class="fa-solid fa-stamp"></i>
+          </div>
+          <div class="lap-val" id="ls-pound">0</div>
+          <div class="lap-lbl">Pesanan Pound</div>
+        </div>
+        <div class="lap-card">
+          <div class="lap-icon" style="background:rgba(26,158,92,.15); color:#1a9e5c;"><i
+              class="fa-solid fa-circle-check"></i></div>
+          <div class="lap-val" id="ls-selesai">0</div>
+          <div class="lap-lbl">Selesai</div>
+        </div>
+        <div class="lap-card">
+          <div class="lap-icon" style="background:rgba(42,110,224,.15); color:#2a6ee0;"><i
+              class="fa-solid fa-spinner"></i></div>
+          <div class="lap-val" id="ls-diproses">0</div>
+          <div class="lap-lbl">Diproses</div>
+        </div>
+      </div>
+
+      <!-- Grafik Pendapatan Harian -->
+      <div class="lap-chart-box">
+        <h3 style="margin:0 0 1rem; font-size:.95rem;"><i class="fa-solid fa-chart-area" style="color:#2a6ee0;"></i>
+          Grafik Pendapatan Harian</h3>
+        <canvas id="lap-chart" height="120"></canvas>
+      </div>
+
+      <!-- Pendapatan per Layanan -->
+      <div class="lap-grid" style="grid-template-columns: 1fr 1fr; max-width: 500px; margin-bottom:2rem;">
+        <div class="lap-card" style="border-left:3px solid #e05c2a;">
+          <div class="lap-lbl" style="margin-top:0; margin-bottom:.4rem;">Pendapatan Offset</div>
+          <div class="lap-val" id="ls-pend-offset" style="font-size:1.2rem; color:#e05c2a;">Rp 0</div>
+        </div>
+        <div class="lap-card" style="border-left:3px solid #2a6ee0;">
+          <div class="lap-lbl" style="margin-top:0; margin-bottom:.4rem;">Pendapatan Pound</div>
+          <div class="lap-val" id="ls-pend-pound" style="font-size:1.2rem; color:#2a6ee0;">Rp 0</div>
+        </div>
+      </div>
+
+      <!-- Detail Pesanan -->
+      <div class="lap-chart-box">
+        <h3 style="margin:0 0 .5rem; font-size:.95rem;"><i class="fa-solid fa-list"></i> Detail Pesanan Periode Ini</h3>
+        <div style="overflow-x:auto;">
+          <table class="lap-detail-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Waktu</th>
+                <th>Pelanggan</th>
+                <th>Layanan</th>
+                <th>Qty</th>
+                <th>Harga</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="lap-detail-body">
+              <tr>
+                <td colspan="7" style="text-align:center; padding:2rem; color:rgba(245,240,232,.4);">Pilih periode lalu
+                  klik "Tampilkan"</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Riwayat Laporan -->
+      <div id="lap-history-section" style="display:none; margin-top:2rem;">
+        <h3 style="font-size:.95rem; margin-bottom:1rem;"><i class="fa-solid fa-clock-rotate-left"
+            style="color:#ffc107;"></i> Riwayat Laporan Tersimpan</h3>
+        <div id="lap-history-list">
+          <p style="color:rgba(245,240,232,.4); font-size:.85rem;">Memuat riwayat...</p>
+        </div>
+      </div>
+    </div>
+
   </div>
-</div>
 
-<script>
-  let loggedInUser = '';
+  <script>
+    let loggedInUser = '';
 
-  // Cek sesi login saat halaman dimuat
-  window.addEventListener('DOMContentLoaded', () => {
-    const isLoggedIn = sessionStorage.getItem('adminLoggedIn');
-    const user = sessionStorage.getItem('adminUser');
-    if (isLoggedIn === 'true' && user) {
-      loggedInUser = user;
-      document.getElementById('screen-admin-login').classList.remove('active');
-      document.getElementById('screen-admin').classList.add('active');
-      loadOrders();
-    }
-  });
-
-  function togglePassword(inputId, iconElement) {
-    const input = document.getElementById(inputId);
-    if (input.type === 'password') {
-      input.type = 'text';
-      iconElement.classList.remove('fa-eye');
-      iconElement.classList.add('fa-eye-slash');
-    } else {
-      input.type = 'password';
-      iconElement.classList.remove('fa-eye-slash');
-      iconElement.classList.add('fa-eye');
-    }
-  }
-
-  function formatRp(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); }
-  
-  async function adminLogin() {
-    const user = document.getElementById('admin-user').value;
-    const pass = document.getElementById('admin-pass').value;
-    
-    if (!user || !pass) {
-      document.getElementById('login-err').innerText = 'Username dan password harus diisi!';
-      document.getElementById('login-err').style.display = 'block';
-      return;
-    }
-
-    try {
-      const res = await fetch('api/auth.php?action=login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: user, password: pass })
-      });
-      const json = await res.json();
-      
-      if (json.success) {
+    // Cek sesi login saat halaman dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+      const isLoggedIn = sessionStorage.getItem('adminLoggedIn');
+      const user = sessionStorage.getItem('adminUser');
+      if (isLoggedIn === 'true' && user) {
         loggedInUser = user;
-        sessionStorage.setItem('adminLoggedIn', 'true');
-        sessionStorage.setItem('adminUser', user);
-        
         document.getElementById('screen-admin-login').classList.remove('active');
         document.getElementById('screen-admin').classList.add('active');
-        loadOrders();
+        const activeTab = sessionStorage.getItem('adminActiveTab') || 'orders';
+        switchTab(activeTab);
+      }
+    });
+
+    function togglePassword(inputId, iconElement) {
+      const input = document.getElementById(inputId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        iconElement.classList.remove('fa-eye');
+        iconElement.classList.add('fa-eye-slash');
       } else {
-        document.getElementById('login-err').innerText = json.message || 'Username atau password salah!';
+        input.type = 'password';
+        iconElement.classList.remove('fa-eye-slash');
+        iconElement.classList.add('fa-eye');
+      }
+    }
+
+    function formatRp(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); }
+
+    async function adminLogin() {
+      const user = document.getElementById('admin-user').value;
+      const pass = document.getElementById('admin-pass').value;
+
+      if (!user || !pass) {
+        document.getElementById('login-err').innerText = 'Username dan password harus diisi!';
+        document.getElementById('login-err').style.display = 'block';
+        return;
+      }
+
+      try {
+        const res = await fetch('api/auth.php?action=login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: user, password: pass })
+        });
+        const json = await res.json();
+
+        if (json.success) {
+          loggedInUser = user;
+          sessionStorage.setItem('adminLoggedIn', 'true');
+          sessionStorage.setItem('adminUser', user);
+
+          document.getElementById('screen-admin-login').classList.remove('active');
+          document.getElementById('screen-admin').classList.add('active');
+          switchTab('orders');
+        } else {
+          document.getElementById('login-err').innerText = json.message || 'Username atau password salah!';
+          document.getElementById('login-err').style.display = 'block';
+        }
+      } catch (e) {
+        console.error(e);
+        document.getElementById('login-err').innerText = 'Terjadi kesalahan sistem.';
         document.getElementById('login-err').style.display = 'block';
       }
-    } catch(e) {
-      console.error(e);
-      document.getElementById('login-err').innerText = 'Terjadi kesalahan sistem.';
-      document.getElementById('login-err').style.display = 'block';
     }
-  }
-  
-  function logout() {
-    sessionStorage.removeItem('adminLoggedIn');
-    sessionStorage.removeItem('adminUser');
-    loggedInUser = '';
-    
-    document.getElementById('screen-admin').classList.remove('active');
-    document.getElementById('screen-admin-login').classList.add('active');
-    document.getElementById('admin-pass').value = '';
-    document.getElementById('login-err').style.display = 'none';
-  }
 
-  async function loadOrders() {
-    try {
-      const res = await fetch('api/get_pesanan.php');
-      const json = await res.json();
-      
-      const tbody = document.getElementById('orders-body');
-      
-      if (!json.success) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#ff6b6b;">Gagal memuat: ${json.message}</td></tr>`;
-        return;
+    function logout() {
+      sessionStorage.removeItem('adminLoggedIn');
+      sessionStorage.removeItem('adminUser');
+      loggedInUser = '';
+
+      document.getElementById('screen-admin').classList.remove('active');
+      document.getElementById('screen-admin-login').classList.add('active');
+      document.getElementById('admin-pass').value = '';
+      document.getElementById('login-err').style.display = 'none';
+    }
+
+    async function loadOrders() {
+      try {
+        const res = await fetch('api/get_pesanan.php');
+        const json = await res.json();
+
+        const tbody = document.getElementById('orders-body');
+
+        if (!json.success) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#ff6b6b;">Gagal memuat: ${json.message}</td></tr>`;
+          return;
+        }
+
+        if (json.data.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:2rem;">Belum ada pesanan masuk.</td></tr>`;
+          return;
+        }
+
+        // Sort strictly by ID / Queue number descending (newest on top)
+        const sortedData = json.data.sort((a, b) => Number(b.id) - Number(a.id));
+
+        tbody.innerHTML = sortedData.map(o => renderOrderRow(o)).join('');
+
+        // Retain current filter state if clicked
+        const activeFilterBtn = document.querySelector('button[style*="#2a6ee0"]');
+        if (activeFilterBtn) {
+          const type = activeFilterBtn.id.replace('btn-filter-', '');
+          filterAdminOrders(type);
+        }
+
+      } catch (e) {
+        console.error(e);
+        document.getElementById('orders-body').innerHTML = `<tr><td colspan="8" style="text-align:center; color:#ff6b6b;">Terjadi kesalahan saat memuat data.</td></tr>`;
+      }
+    }
+
+    function renderOrderRow(o) {
+      const isOffset = o.layanan.includes('Offset');
+      const badgeClass = isOffset ? 'offset' : 'pound';
+
+      let detailHtml = `<span class="badge ${badgeClass}">${o.layanan}</span><br><br>`;
+      detailHtml += `<strong>Jml:</strong> ${Number(o.jumlah).toLocaleString('id-ID')} lbr<br>`;
+      if (isOffset) {
+        detailHtml += `<strong>Warna:</strong> ${o.warna || '-'}<br>`;
+        detailHtml += `<strong>Kertas:</strong> ${o.kertas || '-'}<br>`;
+        detailHtml += `<strong>Ukuran:</strong> ${o.ukuran || '-'}<br>`;
+      }
+      detailHtml += `<br><strong>Catatan:</strong> ${o.catatan || '-'}`;
+
+      let filesHtml = '-';
+      if (o.files && o.files.length > 0) {
+        filesHtml = o.files.map(f => `<a class="file-link" href="${f.path}" target="_blank"><i class="fa-solid fa-paperclip"></i> ${f.name}</a>`).join('');
       }
 
-      if (json.data.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:2rem;">Belum ada pesanan masuk.</td></tr>`;
-        return;
-      }
-
-      // Sort strictly by ID / Queue number descending (newest on top)
-      const sortedData = json.data.sort((a, b) => Number(b.id) - Number(a.id));
-
-      tbody.innerHTML = sortedData.map(o => renderOrderRow(o)).join('');
-      
-      // Retain current filter state if clicked
-      const activeFilterBtn = document.querySelector('button[style*="#2a6ee0"]');
-      if (activeFilterBtn) {
-        const type = activeFilterBtn.id.replace('btn-filter-', '');
-        filterAdminOrders(type);
-      }
-
-    } catch(e) {
-      console.error(e);
-      document.getElementById('orders-body').innerHTML = `<tr><td colspan="8" style="text-align:center; color:#ff6b6b;">Terjadi kesalahan saat memuat data.</td></tr>`;
-    }
-  }
-
-  function renderOrderRow(o) {
-    const isOffset = o.layanan.includes('Offset');
-    const badgeClass = isOffset ? 'offset' : 'pound';
-    
-    let detailHtml = `<span class="badge ${badgeClass}">${o.layanan}</span><br><br>`;
-    detailHtml += `<strong>Jml:</strong> ${Number(o.jumlah).toLocaleString('id-ID')} lbr<br>`;
-    if(isOffset) {
-      detailHtml += `<strong>Warna:</strong> ${o.warna || '-'}<br>`;
-      detailHtml += `<strong>Kertas:</strong> ${o.kertas || '-'}<br>`;
-      detailHtml += `<strong>Ukuran:</strong> ${o.ukuran || '-'}<br>`;
-    }
-    detailHtml += `<br><strong>Catatan:</strong> ${o.catatan || '-'}`;
-    
-    let filesHtml = '-';
-    if (o.files && o.files.length > 0) {
-      filesHtml = o.files.map(f => `<a class="file-link" href="${f.path}" target="_blank"><i class="fa-solid fa-paperclip"></i> ${f.name}</a>`).join('');
-    }
-
-    // Status selector dropdown
-    const statusSelect = `
+      // Status selector dropdown
+      const statusSelect = `
       <select onchange="updateOrderStatus(${o.id}, this.value)" style="padding:0.5rem; border-radius:8px; background:#222; color:#fff; border:1px solid rgba(245,240,232,0.15); font-weight:600; cursor:pointer;">
         <option value="menunggu" ${o.status === 'menunggu' ? 'selected' : ''}>Menunggu Diproses</option>
         <option value="diproses" ${o.status === 'diproses' ? 'selected' : ''}>Sedang Diproses</option>
         <option value="selesai" ${o.status === 'selesai' ? 'selected' : ''}>Selesai</option>
       </select>
     `;
-    
-    return `
+
+      return `
       <tr data-layanan="${isOffset ? 'offset' : 'pound'}">
         <td style="font-weight:bold; color:#e05c2a;">#${o.id}</td>
         <td>${new Date(o.created_at).toLocaleString('id-ID')}</td>
@@ -359,217 +1048,452 @@
         <td>${statusSelect}</td>
       </tr>
     `;
-  }
+    }
 
-  async function updateOrderStatus(id, status) {
-    try {
-      const res = await fetch('api/update_status.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, status })
-      });
-      const json = await res.json();
-      if (json.success) {
-        Swal.fire({
-          icon: 'success',
-          title: 'Berhasil',
-          text: 'Status pesanan berhasil diperbarui!',
-          timer: 1500,
-          showConfirmButton: false,
-          background: '#151515',
-          color: '#fff'
+    async function updateOrderStatus(id, status) {
+      try {
+        const res = await fetch('api/update_status.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, status })
         });
-        loadOrders();
-      } else {
-        Swal.fire('Gagal', json.message, 'error');
-      }
-    } catch (e) {
-      Swal.fire('Error', 'Gagal memperbarui status.', 'error');
-    }
-  }
-
-  function filterAdminOrders(type) {
-    const rows = document.querySelectorAll('#orders-body tr');
-    
-    const btnAll = document.getElementById('btn-filter-all');
-    const btnOffset = document.getElementById('btn-filter-offset');
-    const btnPound = document.getElementById('btn-filter-pound');
-    
-    // Reset button styles
-    [btnAll, btnOffset, btnPound].forEach(btn => {
-      btn.style.background = 'transparent';
-      btn.style.color = 'rgba(245,240,232,0.6)';
-    });
-    
-    if (type === 'all') {
-      btnAll.style.background = '#2a6ee0';
-      btnAll.style.color = '#fff';
-    } else if (type === 'offset') {
-      btnOffset.style.background = '#2a6ee0';
-      btnOffset.style.color = '#fff';
-    } else if (type === 'pound') {
-      btnPound.style.background = '#2a6ee0';
-      btnPound.style.color = '#fff';
-    }
-
-    rows.forEach(row => {
-      if (!row.hasAttribute('data-layanan')) return; // skip loader row
-      const isOffset = row.getAttribute('data-layanan') === 'offset';
-      if (type === 'all') {
-        row.style.display = '';
-      } else if (type === 'offset') {
-        row.style.display = isOffset ? '' : 'none';
-      } else if (type === 'pound') {
-        row.style.display = !isOffset ? '' : 'none';
-      }
-    });
-  }
-
-  function switchTab(tab) {
-    if(tab === 'orders') {
-      document.getElementById('panel-orders').style.display = 'block';
-      document.getElementById('panel-settings').style.display = 'none';
-      document.getElementById('tab-orders').style.background = '#e05c2a';
-      document.getElementById('tab-orders').style.color = '#fff';
-      document.getElementById('tab-orders').style.borderColor = '#e05c2a';
-      document.getElementById('tab-settings').style.background = 'transparent';
-      document.getElementById('tab-settings').style.color = 'rgba(245,240,232,.6)';
-      document.getElementById('tab-settings').style.borderColor = 'rgba(245,240,232,.2)';
-    } else {
-      document.getElementById('panel-orders').style.display = 'none';
-      document.getElementById('panel-settings').style.display = 'block';
-      document.getElementById('tab-settings').style.background = '#e05c2a';
-      document.getElementById('tab-settings').style.color = '#fff';
-      document.getElementById('tab-settings').style.borderColor = '#e05c2a';
-      document.getElementById('tab-orders').style.background = 'transparent';
-      document.getElementById('tab-orders').style.color = 'rgba(245,240,232,.6)';
-      document.getElementById('tab-orders').style.borderColor = 'rgba(245,240,232,.2)';
-      loadSettings();
-    }
-  }
-
-  function handleQRISImage(input) {
-    const file = input.files[0];
-    if (!file) return;
-
-    document.getElementById('lbl-qris-file').textContent = file.name;
-
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const img = new Image();
-      img.onload = function() {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        canvas.width = img.width;
-        canvas.height = img.height;
-        ctx.drawImage(img, 0, 0);
-
-        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const code = jsQR(imageData.data, imageData.width, imageData.height);
-
-        document.getElementById('qris-preview-box').style.display = 'block';
-        document.getElementById('img-qris-preview').src = e.target.result;
-
-        const statusEl = document.getElementById('qris-status-msg');
-        if (code) {
-          document.getElementById('inp-qris-string').value = code.data;
-          statusEl.innerHTML = '<span style="color:#1a9e5c;"><i class="fa-solid fa-circle-check"></i> QR Code berhasil dibaca! String QRIS terdeteksi.</span>';
+        const json = await res.json();
+        if (json.success) {
+          Swal.fire({
+            icon: 'success',
+            title: 'Berhasil',
+            text: 'Status pesanan berhasil diperbarui!',
+            timer: 1500,
+            showConfirmButton: false,
+            background: '#151515',
+            color: '#fff'
+          });
+          loadOrders();
         } else {
-          document.getElementById('inp-qris-string').value = '';
-          statusEl.innerHTML = '<span style="color:#ffc107;"><i class="fa-solid fa-triangle-exclamation"></i> Gagal mendecode QR Code dari gambar. QRIS akan tampil sebagai gambar statis tanpa nominal otomatis.</span>';
+          Swal.fire('Gagal', json.message, 'error');
         }
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
+      } catch (e) {
+        Swal.fire('Error', 'Gagal memperbarui status.', 'error');
+      }
+    }
 
-  async function loadSettings() {
-    try {
-      const res = await fetch('api/settings.php');
-      const json = await res.json();
-      if(json.success && json.data) {
-        document.getElementById('inp-wa-number').value = json.data.wa_number || '';
-        document.getElementById('inp-qris-string').value = json.data.qris_string || '';
+    function filterAdminOrders(type) {
+      const rows = document.querySelectorAll('#orders-body tr');
 
-        if(json.data.qris_image) {
+      const btnAll = document.getElementById('btn-filter-all');
+      const btnOffset = document.getElementById('btn-filter-offset');
+      const btnPound = document.getElementById('btn-filter-pound');
+
+      // Reset button styles
+      [btnAll, btnOffset, btnPound].forEach(btn => {
+        btn.style.background = 'transparent';
+        btn.style.color = 'rgba(245,240,232,0.6)';
+      });
+
+      if (type === 'all') {
+        btnAll.style.background = '#2a6ee0';
+        btnAll.style.color = '#fff';
+      } else if (type === 'offset') {
+        btnOffset.style.background = '#2a6ee0';
+        btnOffset.style.color = '#fff';
+      } else if (type === 'pound') {
+        btnPound.style.background = '#2a6ee0';
+        btnPound.style.color = '#fff';
+      }
+
+      rows.forEach(row => {
+        if (!row.hasAttribute('data-layanan')) return; // skip loader row
+        const isOffset = row.getAttribute('data-layanan') === 'offset';
+        if (type === 'all') {
+          row.style.display = '';
+        } else if (type === 'offset') {
+          row.style.display = isOffset ? '' : 'none';
+        } else if (type === 'pound') {
+          row.style.display = !isOffset ? '' : 'none';
+        }
+      });
+    }
+
+    function switchTab(tab) {
+      sessionStorage.setItem('adminActiveTab', tab);
+      const panels = ['orders', 'laporan', 'settings'];
+      const tabs = ['tab-orders', 'tab-laporan', 'tab-settings'];
+      panels.forEach(p => document.getElementById('panel-' + p).style.display = 'none');
+      tabs.forEach(t => {
+        const el = document.getElementById(t);
+        el.style.background = 'transparent';
+        el.style.color = 'rgba(245,240,232,.6)';
+        el.style.borderColor = 'rgba(245,240,232,.2)';
+      });
+      document.getElementById('panel-' + tab).style.display = 'block';
+      const activeBtn = document.getElementById('tab-' + tab);
+      activeBtn.style.background = '#e05c2a';
+      activeBtn.style.color = '#fff';
+      activeBtn.style.borderColor = '#e05c2a';
+      if (tab === 'orders') loadOrders();
+      if (tab === 'settings') loadSettings();
+      if (tab === 'laporan') initLaporan();
+    }
+
+    function handleQRISImage(input) {
+      const file = input.files[0];
+      if (!file) return;
+
+      document.getElementById('lbl-qris-file').textContent = file.name;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          canvas.width = img.width;
+          canvas.height = img.height;
+          ctx.drawImage(img, 0, 0);
+
+          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const code = jsQR(imageData.data, imageData.width, imageData.height);
+
           document.getElementById('qris-preview-box').style.display = 'block';
-          document.getElementById('img-qris-preview').src = json.data.qris_image + '?t=' + Date.now();
-          document.getElementById('lbl-qris-file').textContent = 'Gambar saat ini aktif';
-          if(json.data.qris_string) {
-            document.getElementById('qris-status-msg').innerHTML = '<span style="color:#1a9e5c;"><i class="fa-solid fa-circle-check"></i> QRIS Dinamis Aktif (String terdeteksi)</span>';
+          document.getElementById('img-qris-preview').src = e.target.result;
+
+          const statusEl = document.getElementById('qris-status-msg');
+          if (code) {
+            document.getElementById('inp-qris-string').value = code.data;
+            statusEl.innerHTML = '<span style="color:#1a9e5c;"><i class="fa-solid fa-circle-check"></i> QR Code berhasil dibaca! String QRIS terdeteksi.</span>';
           } else {
-            document.getElementById('qris-status-msg').innerHTML = '<span style="color:#ffc107;"><i class="fa-solid fa-triangle-exclamation"></i> Gambar aktif tetapi QRIS gagal didecode. Nominal dinamis tidak aktif.</span>';
+            document.getElementById('inp-qris-string').value = '';
+            statusEl.innerHTML = '<span style="color:#ffc107;"><i class="fa-solid fa-triangle-exclamation"></i> Gagal mendecode QR Code dari gambar. QRIS akan tampil sebagai gambar statis tanpa nominal otomatis.</span>';
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function loadSettings() {
+      try {
+        const res = await fetch('api/settings.php');
+        const json = await res.json();
+        if (json.success && json.data) {
+          document.getElementById('inp-wa-number').value = json.data.wa_number || '';
+          document.getElementById('inp-qris-string').value = json.data.qris_string || '';
+
+          if (json.data.qris_image) {
+            document.getElementById('qris-preview-box').style.display = 'block';
+            document.getElementById('img-qris-preview').src = json.data.qris_image + '?t=' + Date.now();
+            document.getElementById('lbl-qris-file').textContent = 'Gambar saat ini aktif';
+            if (json.data.qris_string) {
+              document.getElementById('qris-status-msg').innerHTML = '<span style="color:#1a9e5c;"><i class="fa-solid fa-circle-check"></i> QRIS Dinamis Aktif (String terdeteksi)</span>';
+            } else {
+              document.getElementById('qris-status-msg').innerHTML = '<span style="color:#ffc107;"><i class="fa-solid fa-triangle-exclamation"></i> Gambar aktif tetapi QRIS gagal didecode. Nominal dinamis tidak aktif.</span>';
+            }
           }
         }
-      }
-    } catch(e) { console.error('Gagal memuat pengaturan', e); }
-  }
-
-  async function saveSettings() {
-    const wa = document.getElementById('inp-wa-number').value.trim();
-    const qrisString = document.getElementById('inp-qris-string').value.trim();
-    const qrisFileInput = document.getElementById('inp-qris-image');
-
-    if(!wa) return alert('Nomor WA tidak boleh kosong!');
-
-    const fd = new FormData();
-    fd.append('wa_number', wa);
-    fd.append('qris_string', qrisString);
-    if (qrisFileInput.files.length > 0) {
-      fd.append('qris_image', qrisFileInput.files[0]);
+      } catch (e) { console.error('Gagal memuat pengaturan', e); }
     }
 
-    try {
-      const res = await fetch('api/settings.php', {
-        method: 'POST',
-        body: fd
+    async function saveSettings() {
+      const wa = document.getElementById('inp-wa-number').value.trim();
+      const qrisString = document.getElementById('inp-qris-string').value.trim();
+      const qrisFileInput = document.getElementById('inp-qris-image');
+
+      if (!wa) return alert('Nomor WA tidak boleh kosong!');
+
+      const fd = new FormData();
+      fd.append('wa_number', wa);
+      fd.append('qris_string', qrisString);
+      if (qrisFileInput.files.length > 0) {
+        fd.append('qris_image', qrisFileInput.files[0]);
+      }
+
+      try {
+        const res = await fetch('api/settings.php', {
+          method: 'POST',
+          body: fd
+        });
+        const json = await res.json();
+        if (json.success) {
+          Swal.fire('Berhasil', json.message, 'success');
+          loadSettings();
+        } else {
+          Swal.fire('Gagal', 'Gagal menyimpan: ' + json.message, 'error');
+        }
+      } catch (e) {
+        Swal.fire('Error', 'Terjadi kesalahan saat menyimpan pengaturan.', 'error');
+      }
+    }
+
+    async function changePassword() {
+      const oldPass = document.getElementById('inp-old-pass').value;
+      const newPass = document.getElementById('inp-new-pass').value;
+      const confirmPass = document.getElementById('inp-confirm-pass').value;
+
+      if (!oldPass || !newPass || !confirmPass) {
+        return Swal.fire('Peringatan', 'Semua field password harus diisi!', 'warning');
+      }
+
+      if (newPass !== confirmPass) {
+        return Swal.fire('Peringatan', 'Konfirmasi password baru tidak cocok!', 'warning');
+      }
+
+      try {
+        const res = await fetch('api/auth.php?action=change_password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: loggedInUser, old_password: oldPass, new_password: newPass })
+        });
+        const json = await res.json();
+
+        if (json.success) {
+          Swal.fire('Berhasil', json.message, 'success');
+          document.getElementById('inp-old-pass').value = '';
+          document.getElementById('inp-new-pass').value = '';
+          document.getElementById('inp-confirm-pass').value = '';
+        } else {
+          Swal.fire('Gagal', json.message, 'error');
+        }
+      } catch (e) {
+        Swal.fire('Error', 'Terjadi kesalahan sistem.', 'error');
+      }
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // LAPORAN KEUANGAN
+    // ════════════════════════════════════════════════════════════
+    let lapChart = null;
+    let lapData = null;
+
+    function initLaporan() {
+      const now = new Date();
+      const y = now.getFullYear(), m = String(now.getMonth() + 1).padStart(2, '0');
+      if (!document.getElementById('lap-dari').value) {
+        document.getElementById('lap-dari').value = `${y}-${m}-01`;
+        document.getElementById('lap-sampai').value = now.toISOString().slice(0, 10);
+      }
+      loadLaporan();
+    }
+
+    async function loadLaporan() {
+      const dari = document.getElementById('lap-dari').value;
+      const sampai = document.getElementById('lap-sampai').value;
+      if (!dari || !sampai) return Swal.fire('Peringatan', 'Pilih rentang tanggal terlebih dahulu.', 'warning');
+
+      try {
+        const res = await fetch(`api/laporan_keuangan.php?action=summary&dari=${dari}&sampai=${sampai}`);
+        const json = await res.json();
+        if (!json.success) return Swal.fire('Gagal', json.message, 'error');
+
+        lapData = json;
+        const s = json.stat;
+
+        document.getElementById('ls-pendapatan').textContent = formatRp(s.total_pendapatan);
+        document.getElementById('ls-pesanan').textContent = Number(s.total_pesanan).toLocaleString('id-ID');
+        document.getElementById('ls-offset').textContent = Number(s.total_offset).toLocaleString('id-ID');
+        document.getElementById('ls-pound').textContent = Number(s.total_pound).toLocaleString('id-ID');
+        document.getElementById('ls-selesai').textContent = Number(s.pesanan_selesai).toLocaleString('id-ID');
+        document.getElementById('ls-diproses').textContent = Number(s.pesanan_diproses).toLocaleString('id-ID');
+        document.getElementById('ls-pend-offset').textContent = formatRp(s.pendapatan_offset);
+        document.getElementById('ls-pend-pound').textContent = formatRp(s.pendapatan_pound);
+
+        renderLapChart(json.harian);
+        renderLapDetail(json.detail);
+      } catch (e) {
+        console.error(e);
+        Swal.fire('Error', 'Gagal memuat data laporan.', 'error');
+      }
+    }
+
+    function renderLapChart(harian) {
+      const ctx = document.getElementById('lap-chart').getContext('2d');
+      if (lapChart) lapChart.destroy();
+
+      const labels = harian.map(h => {
+        const d = new Date(h.tanggal);
+        return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
       });
-      const json = await res.json();
-      if(json.success) {
-        Swal.fire('Berhasil', json.message, 'success');
-        loadSettings();
-      } else {
-        Swal.fire('Gagal', 'Gagal menyimpan: ' + json.message, 'error');
-      }
-    } catch(e) {
-      Swal.fire('Error', 'Terjadi kesalahan saat menyimpan pengaturan.', 'error');
-    }
-  }
+      const data = harian.map(h => Number(h.pendapatan));
+      const counts = harian.map(h => Number(h.jumlah_pesanan));
 
-  async function changePassword() {
-    const oldPass = document.getElementById('inp-old-pass').value;
-    const newPass = document.getElementById('inp-new-pass').value;
-    const confirmPass = document.getElementById('inp-confirm-pass').value;
-    
-    if(!oldPass || !newPass || !confirmPass) {
-      return Swal.fire('Peringatan', 'Semua field password harus diisi!', 'warning');
-    }
-
-    if(newPass !== confirmPass) {
-      return Swal.fire('Peringatan', 'Konfirmasi password baru tidak cocok!', 'warning');
-    }
-
-    try {
-      const res = await fetch('api/auth.php?action=change_password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: loggedInUser, old_password: oldPass, new_password: newPass })
+      lapChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Pendapatan (Rp)',
+              data,
+              backgroundColor: 'rgba(42,110,224,.45)',
+              borderColor: '#2a6ee0',
+              borderWidth: 1,
+              borderRadius: 6,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Jumlah Pesanan',
+              data: counts,
+              type: 'line',
+              borderColor: '#e05c2a',
+              backgroundColor: 'rgba(224,92,42,.2)',
+              pointBackgroundColor: '#e05c2a',
+              pointRadius: 4,
+              tension: .35,
+              fill: true,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: 'rgba(245,240,232,.6)', font: { family: "'Plus Jakarta Sans'" } } },
+            tooltip: {
+              callbacks: {
+                label: ctx => {
+                  if (ctx.dataset.yAxisID === 'y') return 'Rp ' + Number(ctx.raw).toLocaleString('id-ID');
+                  return ctx.raw + ' pesanan';
+                }
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { color: 'rgba(245,240,232,.4)' }, grid: { color: 'rgba(245,240,232,.05)' } },
+            y: {
+              position: 'left',
+              ticks: { color: 'rgba(42,110,224,.7)', callback: v => 'Rp ' + (v / 1000) + 'k' },
+              grid: { color: 'rgba(245,240,232,.05)' }
+            },
+            y1: {
+              position: 'right',
+              ticks: { color: 'rgba(224,92,42,.7)', stepSize: 1 },
+              grid: { display: false }
+            }
+          }
+        }
       });
-      const json = await res.json();
-      
-      if(json.success) {
-        Swal.fire('Berhasil', json.message, 'success');
-        document.getElementById('inp-old-pass').value = '';
-        document.getElementById('inp-new-pass').value = '';
-        document.getElementById('inp-confirm-pass').value = '';
-      } else {
-        Swal.fire('Gagal', json.message, 'error');
-      }
-    } catch(e) {
-      Swal.fire('Error', 'Terjadi kesalahan sistem.', 'error');
     }
-  }
-</script>
+
+    function renderLapDetail(detail) {
+      const tbody = document.getElementById('lap-detail-body');
+      if (!detail || detail.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:2rem; color:rgba(245,240,232,.4);">Tidak ada pesanan pada periode ini.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = detail.map(d => {
+        const isOff = d.layanan.includes('Offset');
+        const bc = isOff ? 'offset' : 'pound';
+        return `<tr>
+        <td style="font-weight:bold; color:#e05c2a;">#${d.id}</td>
+        <td>${new Date(d.created_at).toLocaleDateString('id-ID')}</td>
+        <td><strong>${d.nama}</strong><br><span style="color:rgba(245,240,232,.5);font-size:.8rem;">WA: ${d.wa}</span></td>
+        <td><span class="badge ${bc}">${d.layanan}</span></td>
+        <td>${Number(d.jumlah).toLocaleString('id-ID')}</td>
+        <td style="color:#1a9e5c; font-weight:700;">${formatRp(d.harga)}</td>
+        <td><span class="badge-status ${d.status}">${d.status.toUpperCase()}</span></td>
+      </tr>`;
+      }).join('');
+    }
+
+    async function simpanLaporan() {
+      if (!lapData || !lapData.stat) return Swal.fire('Peringatan', 'Tampilkan data laporan terlebih dahulu.', 'warning');
+      const s = lapData.stat;
+      const body = {
+        periode_mulai: document.getElementById('lap-dari').value,
+        periode_akhir: document.getElementById('lap-sampai').value,
+        total_pesanan: s.total_pesanan,
+        total_offset: s.total_offset,
+        total_pound: s.total_pound,
+        total_pendapatan: s.total_pendapatan,
+        pendapatan_offset: s.pendapatan_offset,
+        pendapatan_pound: s.pendapatan_pound,
+        pesanan_selesai: s.pesanan_selesai,
+        pesanan_diproses: s.pesanan_diproses,
+        pesanan_menunggu: s.pesanan_menunggu,
+        dibuat_oleh: loggedInUser || 'admin'
+      };
+      try {
+        const res = await fetch('api/laporan_keuangan.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const json = await res.json();
+        if (json.success) {
+          Swal.fire({ icon: 'success', title: 'Tersimpan!', text: json.message, background: '#151515', color: '#fff', timer: 2000, showConfirmButton: false });
+        } else {
+          Swal.fire('Gagal', json.message, 'error');
+        }
+      } catch (e) {
+        Swal.fire('Error', 'Gagal menyimpan laporan.', 'error');
+      }
+    }
+
+    function unduhExcel() {
+      if (!lapData || !lapData.detail || lapData.detail.length === 0) {
+        return Swal.fire('Peringatan', 'Tidak ada data untuk diunduh. Silakan tampilkan laporan terlebih dahulu.', 'warning');
+      }
+
+      const ws_data = [
+        ["ID", "Tanggal", "Nama Pelanggan", "WA", "Layanan", "Jumlah", "Harga", "Status"]
+      ];
+
+      lapData.detail.forEach(d => {
+        const date = new Date(d.created_at).toLocaleDateString('id-ID');
+        ws_data.push([
+          d.id,
+          date,
+          d.nama || '',
+          d.wa || '',
+          d.layanan || '',
+          Number(d.jumlah),
+          Number(d.harga),
+          d.status
+        ]);
+      });
+
+      const ws = XLSX.utils.aoa_to_sheet(ws_data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Laporan");
+
+      const dari = document.getElementById('lap-dari').value;
+      const sampai = document.getElementById('lap-sampai').value;
+      XLSX.writeFile(wb, `Laporan_UD_Master_${dari}_sd_${sampai}.xlsx`);
+    }
+
+    function toggleHistory() {
+      const sec = document.getElementById('lap-history-section');
+      if (sec.style.display === 'none') {
+        sec.style.display = 'block';
+        loadHistory();
+      } else {
+        sec.style.display = 'none';
+      }
+    }
+
+    async function loadHistory() {
+      try {
+        const res = await fetch('api/laporan_keuangan.php?action=history');
+        const json = await res.json();
+        const container = document.getElementById('lap-history-list');
+        if (!json.success || !json.data || json.data.length === 0) {
+          container.innerHTML = '<p style="color:rgba(245,240,232,.4); font-size:.85rem;">Belum ada laporan tersimpan.</p>';
+          return;
+        }
+        container.innerHTML = json.data.map(h => `
+        <div class="lap-history-item">
+          <div>
+            <strong style="color:#2a6ee0;">${new Date(h.periode_mulai).toLocaleDateString('id-ID')} — ${new Date(h.periode_akhir).toLocaleDateString('id-ID')}</strong><br>
+            <span style="font-size:.8rem; color:rgba(245,240,232,.5);">${h.total_pesanan} pesanan · ${formatRp(h.total_pendapatan)} · oleh ${h.dibuat_oleh}</span>
+          </div>
+          <div style="font-size:.75rem; color:rgba(245,240,232,.35);">${new Date(h.created_at).toLocaleString('id-ID')}</div>
+        </div>
+      `).join('');
+      } catch (e) {
+        document.getElementById('lap-history-list').innerHTML = '<p style="color:#ff6b6b;">Gagal memuat riwayat.</p>';
+      }
+    }
+  </script>
 </body>
+
 </html>
